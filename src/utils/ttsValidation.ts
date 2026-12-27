@@ -2,27 +2,27 @@ export const TTS_MODELS = [
   {
     id: 'gemini-3.8-flash-lite-tts',
     label: 'Flash Lite TTS',
-    description: 'Fast, steady single-speaker narration (recommended)',
+    description: 'Cepat, stabil untuk narator tunggal (direkomendasikan)',
   },
   {
     id: 'gemini-3.8-flash-tts',
     label: 'Flash TTS',
-    description: 'Expressive voice direction and vocal nuance',
+    description: 'Ekspresif untuk arahan suara dan nuansa dramatis',
   },
 ] as const;
 
 export const TTS_VOICES = [
-  { id: 'Charon', label: 'Charon', note: 'Deep, steady narrator' },
-  { id: 'Fenrir', label: 'Fenrir', note: 'Bold, resonant' },
-  { id: 'Puck', label: 'Puck', note: 'Lively, expressive' },
-  { id: 'Kore', label: 'Kore', note: 'Clear, balanced' },
-  { id: 'Zephyr', label: 'Zephyr', note: 'Bright, warm' },
+  { id: 'Charon', label: 'Charon', note: 'Narator pria dalam & mantap' },
+  { id: 'Fenrir', label: 'Fenrir', note: 'Tegas & berwibawa' },
+  { id: 'Puck', label: 'Puck', note: 'Ceria & ekspresif' },
+  { id: 'Kore', label: 'Kore', note: 'Jernih & seimbang' },
+  { id: 'Zephyr', label: 'Zephyr', note: 'Cerah & hangat' },
 ] as const;
 
 export const TTS_LANGUAGES = [
+  { id: 'id-ID', label: 'Bahasa Indonesia' },
   { id: 'en-US', label: 'English (US)' },
   { id: 'en-GB', label: 'English (UK)' },
-  { id: 'id-ID', label: 'Bahasa Indonesia' },
 ] as const;
 
 export type TtsModelId = (typeof TTS_MODELS)[number]['id'];
@@ -34,9 +34,9 @@ export const MAX_TTS_STYLE_LENGTH = 400;
 
 export const DEFAULT_TTS_MODEL: TtsModelId = 'gemini-3.8-flash-lite-tts';
 export const DEFAULT_TTS_VOICE: TtsVoiceId = 'Charon';
-export const DEFAULT_TTS_LANGUAGE: TtsLanguageId = 'en-US';
+export const DEFAULT_TTS_LANGUAGE: TtsLanguageId = 'id-ID';
 export const DEFAULT_TTS_STYLE =
-  'Steady, crisp documentary narrator at a brisk even pace (~3.7 words/s), clean phrasing, minimal pauses.';
+  'Narator dokumenter Bahasa Indonesia yang tegas, jernih, bertempo cepat dan konstan (~2.9 kata/detik), artikulasi rapi, jeda minimal.';
 
 const ALLOWED_MODELS = new Set<string>(TTS_MODELS.map((m) => m.id));
 const ALLOWED_VOICES = new Set<string>(TTS_VOICES.map((v) => v.id));
@@ -56,18 +56,18 @@ export type TtsValidationResult =
 
 export function validateTtsRequest(input: unknown): TtsValidationResult {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
-    return { ok: false, error: 'Invalid request body. Expected JSON object.' };
+    return { ok: false, error: 'Format permintaan tidak valid. Gunakan objek JSON.' };
   }
 
   const record = input as Record<string, unknown>;
   const rawText = typeof record.text === 'string' ? record.text.trim() : '';
   if (!rawText) {
-    return { ok: false, error: 'Please enter narration text before generating audio.' };
+    return { ok: false, error: 'Masukkan teks narasi terlebih dahulu sebelum membuat audio.' };
   }
   if (rawText.length > MAX_TTS_TEXT_LENGTH) {
     return {
       ok: false,
-      error: `Narration text is too long (${rawText.length} chars). Keep it under ${MAX_TTS_TEXT_LENGTH} characters.`,
+      error: `Teks narasi terlalu panjang (${rawText.length} karakter). Maksimal ${MAX_TTS_TEXT_LENGTH} karakter.`,
     };
   }
 
@@ -78,7 +78,7 @@ export function validateTtsRequest(input: unknown): TtsValidationResult {
         ? record.model.trim()
         : '';
   if (!ALLOWED_MODELS.has(rawModel)) {
-    return { ok: false, error: 'Selected speech model is not supported.' };
+    return { ok: false, error: 'Model suara yang dipilih tidak didukung.' };
   }
 
   const rawVoice =
@@ -88,7 +88,7 @@ export function validateTtsRequest(input: unknown): TtsValidationResult {
         ? record.voice.trim()
         : '';
   if (!ALLOWED_VOICES.has(rawVoice)) {
-    return { ok: false, error: 'Selected voice preset is not supported.' };
+    return { ok: false, error: 'Pilihan suara yang dipilih tidak didukung.' };
   }
 
   const rawLanguage =
@@ -98,14 +98,14 @@ export function validateTtsRequest(input: unknown): TtsValidationResult {
         ? record.language.trim()
         : '';
   if (!ALLOWED_LANGUAGES.has(rawLanguage)) {
-    return { ok: false, error: 'Selected language is not supported.' };
+    return { ok: false, error: 'Pilihan bahasa tidak didukung.' };
   }
 
   const rawStyle = typeof record.style === 'string' ? record.style.trim() : '';
   if (rawStyle.length > MAX_TTS_STYLE_LENGTH) {
     return {
       ok: false,
-      error: `Delivery style is too long. Keep it under ${MAX_TTS_STYLE_LENGTH} characters.`,
+      error: `Gaya penyampaian terlalu panjang. Maksimal ${MAX_TTS_STYLE_LENGTH} karakter.`,
     };
   }
 
@@ -183,7 +183,7 @@ export function sanitizeTtsErrorMessage(err: unknown): { status: number; message
   ) {
     return {
       status: 401,
-      message: 'GEMINI_API_KEY was rejected. Check or replace it in Settings > Secrets, then retry.',
+      message: 'GEMINI_API_KEY ditolak. Periksa atau perbarui kunci di Settings > Secrets, lalu coba lagi.',
     };
   }
 
@@ -191,33 +191,33 @@ export function sanitizeTtsErrorMessage(err: unknown): { status: number; message
     return {
       status: 403,
       message:
-        'This API key does not have permission for speech generation. Check Settings > Secrets or billing access.',
+        'Kunci API ini tidak memiliki izin pembuatan suara. Periksa Settings > Secrets atau akses paket API.',
     };
   }
 
   if (lower.includes('quota') || lower.includes('resource_exhausted') || lower.includes('429')) {
     return {
       status: 429,
-      message: 'Speech generation quota or rate limit reached. Wait a moment or check your API plan.',
+      message: 'Kuota atau batas kecepatan pembuatan suara tercapai. Tunggu sebentar lalu coba lagi.',
     };
   }
 
   if (lower.includes('not found') || lower.includes('404')) {
     return {
       status: 404,
-      message: 'The selected speech model is unavailable on this endpoint. Try switching to Flash Lite TTS.',
+      message: 'Model suara yang dipilih tidak tersedia pada endpoint ini. Coba ganti ke Flash Lite TTS.',
     };
   }
 
   if (lower.includes('timeout') || lower.includes('econnreset') || lower.includes('fetch failed')) {
     return {
       status: 502,
-      message: 'Could not reach the speech service right now. Please try again in a moment.',
+      message: 'Tidak dapat terhubung ke layanan suara saat ini. Silakan coba lagi sebentar.',
     };
   }
 
   return {
     status: 500,
-    message: 'Speech generation failed. Verify GEMINI_API_KEY in Settings > Secrets and try again.',
+    message: 'Pembuatan suara gagal. Pastikan GEMINI_API_KEY sudah benar di Settings > Secrets lalu coba lagi.',
   };
 }

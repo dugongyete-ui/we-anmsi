@@ -31,12 +31,12 @@ const DEFAULT_POST: PostToggles = {
 };
 
 const POST_LABELS: { key: keyof PostToggles; label: string; note: string }[] = [
-  { key: 'ink', label: 'InkPass', note: '#030303 · 5.1→3.3 px' },
-  { key: 'pre', label: 'Lens Pre', note: '16-tap disc pre-pass' },
-  { key: 'lens', label: 'Lens DOF', note: '64+32-tap thin lens' },
-  { key: 'bloom', label: 'Bloom', note: 'HDR emissive thr 1.0' },
-  { key: 'grade', label: 'Grade', note: 'Display S-curve + tint' },
-  { key: 'grain', label: 'Grain', note: 'Off by default (4× size)' },
+  { key: 'ink', label: 'InkPass', note: '#030303 · 5,1→3,3 px' },
+  { key: 'pre', label: 'Lens Pre', note: 'Pre-pass cakram 16-tap' },
+  { key: 'lens', label: 'Lens DOF', note: 'Thin lens 64+32-tap' },
+  { key: 'bloom', label: 'Bloom', note: 'Emisif HDR thr 1,0' },
+  { key: 'grade', label: 'Grade', note: 'Kurva-S + tint warna' },
+  { key: 'grain', label: 'Grain', note: 'Default mati (4× ukuran)' },
 ];
 
 export function StageWorkspace({ frame, onFrameChange, autostart = false }: Props) {
@@ -122,10 +122,10 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
           <div className="flex h-full w-full flex-col items-center justify-center gap-2">
             <div className="flex w-full max-w-[340px] items-center justify-between gap-3 text-xs text-slate-400">
               <span className="truncate font-medium text-slate-200">
-                Shot {activeShot.id} · {activeMeta?.label ?? 'Scene'}
+                Shot {activeShot.id} · {activeMeta?.label ?? 'Adegan'}
               </span>
               <span className="font-mono whitespace-nowrap shrink-0">
-                {effectiveLight === 'golden' ? 'Golden' : 'Day'} · {activeShot.crowd}
+                {effectiveLight === 'golden' ? 'Senja' : 'Siang'} · {activeShot.crowd}
               </span>
             </div>
 
@@ -154,14 +154,14 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
           {/* Active Shot Readout */}
           <div className="rounded-lg border border-white/10 bg-[#14171d] p-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-sm font-semibold text-white">Active Shot</h2>
+              <h2 className="font-display text-sm font-semibold text-white">Shot Aktif</h2>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => jumpShot(-1)}
                   disabled={activeShot.id === 1}
                   className="flex h-7 w-7 items-center justify-center rounded border border-white/10 text-slate-300 hover:bg-white/5 disabled:opacity-35"
-                  aria-label="Previous shot"
+                  aria-label="Shot sebelumnya"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
@@ -170,7 +170,7 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
                   onClick={() => jumpShot(1)}
                   disabled={activeShot.id === SHOTS.length}
                   className="flex h-7 w-7 items-center justify-center rounded border border-white/10 text-slate-300 hover:bg-white/5 disabled:opacity-35"
-                  aria-label="Next shot"
+                  aria-label="Shot berikutnya"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
                 </button>
@@ -201,15 +201,15 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
                 <dd className="font-mono text-slate-200">{telemetry.dof.cInf.toFixed(1)} px</dd>
               </div>
               <div>
-                <dt className="text-slate-500">Bridge Drop</dt>
+                <dt className="text-slate-500">Jatuh Jembatan</dt>
                 <dd className="font-mono text-slate-200">{(telemetry.bState.drop * 100).toFixed(0)}%</dd>
               </div>
               <div>
-                <dt className="text-slate-500">Deck Bounce</dt>
+                <dt className="text-slate-500">Pantulan Dek</dt>
                 <dd className="font-mono text-slate-200">{telemetry.bState.bounce.toFixed(2)} m</dd>
               </div>
               <div>
-                <dt className="text-slate-500">Snap Bolt</dt>
+                <dt className="text-slate-500">Patah Baut</dt>
                 <dd className="font-mono text-slate-200">{(telemetry.bState.snap * 100).toFixed(0)}%</dd>
               </div>
             </dl>
@@ -217,9 +217,9 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
 
           {/* Lighting Override */}
           <div className="rounded-lg border border-white/10 bg-[#14171d] p-4">
-            <h2 className="font-display text-sm font-semibold text-white">Light Preset</h2>
+            <h2 className="font-display text-sm font-semibold text-white">Preset Cahaya</h2>
             <p className="mt-0.5 text-xs text-slate-400">
-              Follows story.ts per shot or lock Day / Golden to inspect shading.
+              Mengikuti story.ts tiap shot atau kunci Siang / Senja untuk mengecek bayangan.
             </p>
             <div className="mt-3 flex gap-1 rounded-md bg-[#0e1014] p-1">
               {(['auto', 'day', 'golden'] as const).map((mode) => (
@@ -227,13 +227,13 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
                   key={mode}
                   type="button"
                   onClick={() => setLightOverride(mode)}
-                  className={`flex-1 rounded py-1.5 text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 ${
+                  className={`flex-1 rounded py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     lightOverride === mode
                       ? 'bg-[#252b36] text-white'
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  {mode === 'auto' ? 'Story Auto' : mode}
+                  {mode === 'auto' ? 'Otomatis' : mode === 'day' ? 'Siang' : 'Senja'}
                 </button>
               ))}
             </div>
@@ -242,9 +242,9 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
           {/* Post Chain Toggles */}
           <div className="rounded-lg border border-white/10 bg-[#14171d] p-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-sm font-semibold text-white">Post Pipeline</h2>
+              <h2 className="font-display text-sm font-semibold text-white">Pipeline Post</h2>
               <span className="font-mono text-[11px] text-slate-500">
-                {engineInfo.isSoftwareGl ? 'CPU safe mode' : 'Full GPU chain'}
+                {engineInfo.isSoftwareGl ? 'Mode aman CPU' : 'GPU penuh'}
               </span>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-1.5">
@@ -270,7 +270,7 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
             </div>
             {engineInfo.isSoftwareGl && (
               <p className="mt-2.5 text-[11px] leading-relaxed text-slate-500">
-                Software WebGL detected: multi-pass ink/DOF blurs are skipped in real-time preview for responsiveness. Full GPU browsers and local Remotion renders run every pass.
+                WebGL perangkat lunak terdeteksi: blur multi-pass ink/DOF dilewati pada pratinjau langsung agar tetap responsif. Browser GPU penuh dan render Remotion lokal menjalankan semua pass.
               </p>
             )}
           </div>
@@ -283,7 +283,7 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
               className="flex h-10 items-center justify-center gap-1.5 rounded-md bg-amber-500 px-3 text-xs font-semibold text-[#0e1014] hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
             >
               <Download className="h-3.5 w-3.5" />
-              Save Frame PNG
+              Simpan Frame PNG
             </button>
             <button
               type="button"
@@ -297,7 +297,7 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
 
           {/* Shot Index */}
           <div className="rounded-lg border border-white/10 bg-[#14171d] p-4">
-            <h2 className="font-display text-sm font-semibold text-white">All 15 Shots</h2>
+            <h2 className="font-display text-sm font-semibold text-white">Semua 15 Shot</h2>
             <div className="mt-2.5 max-h-[210px] space-y-1 overflow-y-auto pr-1">
               {SHOTS.map((s) => {
                 const m = SHOT_META.find((item) => item.id === s.id);
@@ -321,7 +321,7 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
                       {m?.label}
                     </span>
                     <span className="font-mono text-[10px] text-slate-500 whitespace-nowrap shrink-0">
-                      {s.light === 'golden' ? 'Golden' : 'Day'} · {s.a}
+                      {s.light === 'golden' ? 'Senja' : 'Siang'} · {s.a}
                     </span>
                   </button>
                 );
@@ -342,7 +342,7 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
                 onFrameChange(0);
               }}
               className="flex h-8 w-8 items-center justify-center rounded border border-white/10 text-slate-300 hover:bg-white/5"
-              aria-label="Jump to frame 0"
+              aria-label="Lompat ke frame 0"
             >
               <SkipBack className="h-3.5 w-3.5" />
             </button>
@@ -350,10 +350,10 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
               type="button"
               onClick={() => setPlaying((p) => !p)}
               className="flex h-8 items-center gap-1.5 rounded bg-amber-500 px-3.5 text-xs font-semibold text-[#0e1014] hover:bg-amber-400 whitespace-nowrap shrink-0"
-              aria-label={playing ? 'Pause timeline' : 'Play timeline'}
+              aria-label={playing ? 'Jeda timeline' : 'Putar timeline'}
             >
               {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              {playing ? 'Pause' : 'Play'}
+              {playing ? 'Jeda' : 'Putar'}
             </button>
             <button
               type="button"
@@ -366,7 +366,7 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
               }`}
             >
               <Repeat className="h-3.5 w-3.5" />
-              Loop Shot
+              Ulang Shot
             </button>
 
             <div className="ml-2 flex items-center gap-1 rounded bg-[#0e1014] p-0.5">
@@ -398,7 +398,7 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
               aria-expanded={dockOpen}
             >
               {dockOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
-              {dockOpen ? 'Hide Timeline' : 'Show Timeline'}
+              {dockOpen ? 'Sembunyikan Timeline' : 'Tampilkan Timeline'}
             </button>
           </div>
         </div>
@@ -446,7 +446,7 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
               <div
                 className="pointer-events-none absolute top-0 bottom-0 w-[2px] bg-white"
                 style={{ left: `${(FLASH_AT / TOTAL) * 100}%` }}
-                title="4-frame white flash (f130)"
+                title="Kilat putih 4 frame (f130)"
               />
               {/* Playhead */}
               <div
@@ -457,7 +457,7 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
 
             <div className="flex items-center gap-3">
               <label htmlFor="timeline-scrubber" className="sr-only">
-                Timeline frame scrubber
+                Geser frame timeline
               </label>
               <input
                 id="timeline-scrubber"
@@ -473,8 +473,8 @@ export function StageWorkspace({ frame, onFrameChange, autostart = false }: Prop
               />
             </div>
             <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
-              <span>Day shots (blue) · Golden hour shots (amber) · White tick = flash/crossfade</span>
-              <span>Space: Play/Pause · Arrows: Step · H: Toggle timeline</span>
+              <span>Shot siang (biru) · Shot senja (amber) · Garis putih = kilat/crossfade</span>
+              <span>Spasi: Putar/Jeda · Panah: Geser · H: Timeline</span>
             </div>
           </div>
         )}

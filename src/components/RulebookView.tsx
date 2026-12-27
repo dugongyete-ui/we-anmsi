@@ -211,16 +211,16 @@ export function RulebookView() {
     <div className="mx-auto flex w-full max-w-[1380px] flex-col gap-6 px-4 py-6 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-white">Official Rulebook & Style Study</h1>
+          <h1 className="font-display text-2xl font-semibold text-white">Panduan Resmi & Studi Gaya</h1>
           <p className="mt-1 text-sm text-slate-400">
-            Directly bundled from the cloned repository — SKILL.md, Style Bible, seven measured reports, and reference frames.
+            Dibundel langsung dari repositori resmi — SKILL.md, Style Bible, tujuh laporan terukur, dan frame referensi.
           </p>
         </div>
 
         <div className="flex items-center gap-1 rounded-md bg-[#14171d] p-1 border border-white/10">
           {([
-            { id: 'docs', label: 'Documentation' },
-            { id: 'frames', label: 'Reference Frames' },
+            { id: 'docs', label: 'Dokumentasi' },
+            { id: 'frames', label: 'Frame Referensi' },
             { id: 'checklist', label: `Checklist (${checkedCount}/${CONSISTENCY_CHECKLIST.length})` },
           ] as const).map((t) => (
             <button
@@ -277,7 +277,7 @@ export function RulebookView() {
       {subTab === 'frames' && (
         <section>
           <p className="mb-4 text-xs text-slate-400">
-            Style-study frames from <span className="font-mono text-slate-300">references/frames/</span> (540×960 vertical). Use these strictly for look, lighting, ink weight, and composition targets — never copy scripts or characters.
+            Frame studi gaya dari <span className="font-mono text-slate-300">references/frames/</span> (540×960 vertikal). Gunakan hanya untuk acuan tampilan, cahaya, ketebalan tinta, dan komposisi — jangan menyalin naskah atau karakter.
           </p>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {REFERENCE_FRAMES.map((item) => (
@@ -306,9 +306,9 @@ export function RulebookView() {
         <section className="rounded-lg border border-white/10 bg-[#14171d] p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
             <div>
-              <h2 className="font-display text-base font-semibold text-white">Pre-Render Consistency Gate</h2>
+              <h2 className="font-display text-base font-semibold text-white">Checklist Konsistensi Pra-Render</h2>
               <p className="text-xs text-slate-400">
-                Verify every new short against the measured targets before exporting 2K final video. Progress saves locally.
+                Periksa setiap animasi baru terhadap target terukur sebelum ekspor video final 2K. Progres tersimpan otomatis.
               </p>
             </div>
             <button
@@ -317,7 +317,7 @@ export function RulebookView() {
               className="flex h-8 items-center gap-1.5 rounded border border-white/10 px-3 text-xs text-slate-300 hover:bg-white/5 whitespace-nowrap shrink-0"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset Checks
+              Reset Checklist
             </button>
           </div>
 
@@ -376,7 +376,7 @@ export function RulebookView() {
                 type="button"
                 onClick={() => setZoomFrame(null)}
                 className="flex h-7 w-7 items-center justify-center rounded border border-white/10 text-slate-300 hover:bg-white/10"
-                aria-label="Close reference frame preview"
+                aria-label="Tutup pratinjau frame referensi"
               >
                 <X className="h-4 w-4" />
               </button>

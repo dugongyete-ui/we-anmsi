@@ -40,7 +40,7 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
   const [sourceMode, setSourceMode] = useState<SourceMode>('full');
   const [selectedBeatKey, setSelectedBeatKey] = useState<ScriptBeat['key']>(beats[0]?.key ?? 'hook');
   const [customText, setCustomText] = useState(
-    'In 1831, seventy-four marching soldiers brought down an entire iron bridge in rhythm.',
+    'Pada tahun 1831, tujuh puluh empat tentara merobohkan sebuah jembatan besi hanya karena melangkah seirama.',
   );
   const [voice, setVoice] = useState<TtsVoiceId>(DEFAULT_TTS_VOICE);
   const [model, setModel] = useState<TtsModelId>(DEFAULT_TTS_MODEL);
@@ -80,11 +80,11 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
   );
 
   const sourceLabel = useMemo(() => {
-    if (sourceMode === 'full') return 'Full 8-beat script';
+    if (sourceMode === 'full') return 'Naskah lengkap (8 beat)';
     if (sourceMode === 'beat') {
-      return beats.find((b) => b.key === selectedBeatKey)?.title ?? 'Selected beat';
+      return beats.find((b) => b.key === selectedBeatKey)?.title ?? 'Beat terpilih';
     }
-    return 'Custom narration';
+    return 'Narasi kustom';
   }, [sourceMode, beats, selectedBeatKey]);
 
   const isTooLong = activeText.length > MAX_TTS_TEXT_LENGTH;
@@ -118,7 +118,7 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
       } | null;
 
       if (!response.ok || !payload?.audioBase64) {
-        setError(payload?.error || 'Could not generate voiceover. Please try again.');
+        setError(payload?.error || 'Gagal membuat voiceover. Silakan coba lagi.');
         return;
       }
 
@@ -146,7 +146,7 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
         isFullScript: sourceMode === 'full',
       });
     } catch {
-      setError('Network error while contacting the voiceover server. Please retry.');
+      setError('Terjadi gangguan jaringan saat menghubungi server suara. Silakan coba lagi.');
     } finally {
       setIsGenerating(false);
     }
@@ -162,7 +162,7 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
 
   return (
     <section
-      aria-label="Voiceover Text-to-Speech Generator"
+      aria-label="Generator Voiceover Bahasa Indonesia"
       className="rounded-lg border border-white/10 bg-[#14171d] p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -170,19 +170,19 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
           <Volume2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
           <div>
             <h2 className="font-display text-base font-semibold text-white">
-              Voiceover Generator (<span className="font-mono text-sm text-amber-300">voice.wav</span>)
+              Generator Voiceover (<span className="font-mono text-sm text-amber-300">voice.wav</span>)
             </h2>
             <p className="mt-0.5 text-xs text-slate-400">
-              Generate 24 kHz WAV narration directly from your script for the alignment pipeline.
+              Buat narasi WAV 24 kHz berbahasa Indonesia langsung dari naskah untuk proses penyelarasan animasi.
             </p>
           </div>
         </div>
         <div className="flex items-center rounded-md border border-white/10 bg-[#0e1014] p-0.5 text-xs">
           {(
             [
-              { id: 'full', label: 'Full Script' },
-              { id: 'beat', label: 'Single Beat' },
-              { id: 'custom', label: 'Custom Text' },
+              { id: 'full', label: 'Naskah Lengkap' },
+              { id: 'beat', label: 'Satu Beat' },
+              { id: 'custom', label: 'Teks Kustom' },
             ] as const
           ).map((tab) => (
             <button
@@ -204,7 +204,7 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
       {sourceMode === 'beat' && (
         <div className="mt-4">
           <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
-            Select Beat
+            Pilih Beat
             <select
               value={selectedBeatKey}
               onChange={(e) => setSelectedBeatKey(e.target.value as ScriptBeat['key'])}
@@ -223,12 +223,12 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
       {sourceMode === 'custom' && (
         <div className="mt-4">
           <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
-            Custom Narration Text
+            Teks Narasi Kustom
             <textarea
               rows={3}
               value={customText}
               onChange={(e) => setCustomText(e.target.value)}
-              placeholder="Write or paste narration lines to synthesize..."
+              placeholder="Tulis atau tempel kalimat narasi Bahasa Indonesia..."
               className="rounded-md border border-white/10 bg-[#0e1014] px-3 py-2 text-xs leading-relaxed text-slate-100 focus:border-amber-400/60 focus:outline-none"
             />
           </label>
@@ -237,7 +237,7 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
-          Voice
+          Suara
           <select
             value={voice}
             onChange={(e) => setVoice(e.target.value as TtsVoiceId)}
@@ -267,7 +267,7 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
         </label>
 
         <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
-          Language
+          Bahasa
           <select
             value={language}
             onChange={(e) => setLanguage(e.target.value as TtsLanguageId)}
@@ -283,23 +283,23 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
       </div>
 
       <label className="mt-3 flex flex-col gap-1.5 text-xs font-medium text-slate-400">
-        Delivery Style
+        Gaya Penyampaian
         <input
           type="text"
           maxLength={MAX_TTS_STYLE_LENGTH}
           value={style}
           onChange={(e) => setStyle(e.target.value)}
-          placeholder="Optional tone, pace, and delivery guidance..."
+          placeholder="Arahan nada, tempo, dan artikulasi suara..."
           className="rounded-md border border-white/10 bg-[#0e1014] px-3 py-2 text-xs text-slate-200 focus:border-amber-400/60 focus:outline-none"
         />
       </label>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
         <div className="font-mono text-[11px] text-slate-400">
-          <span>{activeWordCount} words</span>
+          <span>{activeWordCount} kata</span>
           <span className="mx-2 text-slate-600">·</span>
           <span className={isTooLong ? 'text-rose-300' : 'text-slate-400'}>
-            {activeText.length}/{MAX_TTS_TEXT_LENGTH} chars
+            {activeText.length}/{MAX_TTS_TEXT_LENGTH} karakter
           </span>
         </div>
 
@@ -312,12 +312,12 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
           {isGenerating ? (
             <>
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Generating Audio…
+              Membuat Audio…
             </>
           ) : (
             <>
               <Volume2 className="h-3.5 w-3.5" />
-              Generate Voiceover
+              Buat Voiceover
             </>
           )}
         </button>
@@ -339,7 +339,7 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
             <span className="font-medium text-slate-200">{audio.sourceLabel}</span>
             <span className="font-mono text-slate-400">
               {audio.voice} · {audio.language}
-              {audio.durationSec !== null ? ` · ${audio.durationSec}s` : ''} · {audio.sizeKb} KB
+              {audio.durationSec !== null ? ` · ${audio.durationSec} dtk` : ''} · {audio.sizeKb} KB
             </span>
           </div>
 
@@ -349,9 +349,9 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
             <span className="text-[11px] text-slate-400">
               {audio.isFullScript && audio.durationSec !== null
                 ? audio.durationSec >= 50 && audio.durationSec <= 72
-                  ? 'Duration matches the 50–72 s reference target.'
-                  : 'Adjust script length or pacing style to hit the 50–72 s target.'
-                : 'Ready to save for alignment and Remotion preview.'}
+                  ? 'Durasi sesuai target referensi (50–72 detik).'
+                  : 'Sesuaikan panjang naskah atau tempo agar berada di rentang 50–72 detik.'
+                : 'Siap disimpan untuk penyelarasan dan pratinjau animasi.'}
             </span>
             <button
               type="button"
@@ -359,7 +359,7 @@ export function VoiceoverPanel({ beats }: VoiceoverPanelProps) {
               className="flex h-8 items-center gap-1.5 rounded-md border border-white/10 bg-[#1a1e26] px-3 text-xs font-medium text-slate-200 hover:bg-[#242a35] whitespace-nowrap shrink-0"
             >
               <Download className="h-3.5 w-3.5" />
-              Download {sourceMode === 'full' ? 'voice.wav' : 'audio.wav'}
+              Unduh {sourceMode === 'full' ? 'voice.wav' : 'audio.wav'}
             </button>
           </div>
         </div>

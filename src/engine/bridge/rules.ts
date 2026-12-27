@@ -19,6 +19,23 @@ export const EXPRESSIONS: Expr[] = [
   'lick',
 ];
 
+export const EXPRESSION_LABELS: Record<Expr, string> = {
+  neutral: 'Netral',
+  stern: 'Serius',
+  grin: 'Menyeringai',
+  laugh: 'Tertawa',
+  whistle: 'Bersiul',
+  nervous: 'Gugup',
+  shock: 'Terkejut',
+  relief: 'Lega',
+  relief_open: 'Lega Terbuka',
+  dazed: 'Linglung',
+  pained: 'Kesakitan',
+  smile: 'Senyum',
+  smile_closed: 'Senyum Tutup',
+  lick: 'Menjilat',
+};
+
 export type ShotNarration = {
   id: number;
   label: string;
@@ -28,21 +45,21 @@ export type ShotNarration = {
 };
 
 export const SHOT_META: ShotNarration[] = [
-  { id: 1, label: 'Hook (Flash-Forward)', beat: 'Hook', line: 'Seventy-four soldiers knocked down an iron bridge just by walking across it.', cameraNote: 'Wide 3/4 front -> eye-level MS -> boot level, 4.6° roll' },
-  { id: 2, label: 'Town & Pride', beat: 'Setting', line: "It's 1831, and the brand new bridge over the river is the pride of the whole town.", cameraNote: 'Establishing skyline + riverfront houses, white flash at f130' },
-  { id: 3, label: 'Four Abreast', beat: 'Escalation 1', line: 'The men are marching home four across, every boot hitting the planks at the exact same moment.', cameraNote: 'Front row MS -> low boot CU glide (40 f)' },
-  { id: 4, label: 'First Bounce', beat: 'Escalation 2', line: 'Halfway over, the bridge starts bouncing under their feet.', cameraNote: 'Side elevation -> low push + roll on bounce' },
-  { id: 5, label: 'Amused Column', beat: 'Escalation 3', line: "A normal person would slow down, but these guys think it's hilarious.", cameraNote: 'MS faces -> closer roll on deadpan grin' },
-  { id: 6, label: 'The Whistler', beat: 'Escalation 4', line: 'Somebody starts whistling a marching tune, and the whole column stomps along to it, a little harder every step.', cameraNote: 'Whistler CU -> high wide -> low 3/4 front' },
-  { id: 7, label: 'Chains Groan', beat: 'Escalation 5', line: 'The bounce gets bigger, the chains start groaning, and nobody wants to be the one who breaks step.', cameraNote: 'Ahead wide -> chain CU -> nervous front row' },
-  { id: 8, label: 'The Bolt Snaps', beat: 'Snap', line: 'Then a single bolt snaps, and the whole end of the bridge drops into the river.', cameraNote: 'Anchor bolt insert -> whip follow -> aerial -> river drop' },
-  { id: 9, label: 'Luckily', beat: 'Deadpan A', line: 'Luckily, the river was only two feet deep.', cameraNote: 'River eye-level sitting soldiers, continuous across shot 10' },
-  { id: 10, label: 'Unluckily', beat: 'Deadpan B', line: 'Unluckily, the river was only two feet deep.', cameraNote: 'Slight push-in with +0.04 rad roll' },
-  { id: 11, label: 'Natural Rhythm', beat: 'Explanation', line: 'You see, every bridge has a rhythm it naturally likes to sway at.', cameraNote: 'Golden hour wide bridge sway (zoom push)' },
-  { id: 12, label: 'Park Swing Analogy', beat: 'Analogy', line: 'Ever pushed a kid on a swing? Each push is tiny, but if they all land at just the right moment, the swing goes higher and higher.', cameraNote: 'Golden park swing, double-rope A-frame, foreground bush' },
-  { id: 13, label: 'Resonance Match', beat: 'Explanation B', line: 'Seventy-four men stepping together were pushing that bridge like a swing.', cameraNote: 'Golden side view, 2.45 m above deck over rail' },
-  { id: 14, label: 'The New Rule', beat: 'Consequence', line: 'Nobody died, but the army made a rule: never cross a bridge in step.', cameraNote: 'Dazed soldiers on bank -> officer hammering sign' },
-  { id: 15, label: 'Callback Twist', beat: 'Twist', line: 'So now, the best drilled soldiers in the world cross every bridge like a crowd of tourists.', cameraNote: 'Tourists strolling -> punch push -> curved Bezier crane out' },
+  { id: 1, label: 'Hook (Flash-Forward)', beat: 'Pembuka', line: 'Tujuh puluh empat tentara merobohkan jembatan besi hanya dengan berjalan melewatinya.', cameraNote: 'Wide 3/4 depan -> MS sejajar mata -> level sepatu bot, roll 4,6°' },
+  { id: 2, label: 'Kota & Kebanggaan', beat: 'Latar', line: 'Tahun 1831, jembatan baru yang melintasi sungai ini menjadi kebanggaan seluruh warga kota.', cameraNote: 'Establishing cakrawala + rumah tepi sungai, kilat putih di f130' },
+  { id: 3, label: 'Empat Sejajar', beat: 'Eskalasi 1', line: 'Para tentara berbaris pulang empat sejajar, setiap sepatu bot menghantam papan kayu di detik yang sama persis.', cameraNote: 'MS barisan depan -> luncuran CU sepatu bot rendah (40 f)' },
+  { id: 4, label: 'Pantulan Pertama', beat: 'Eskalasi 2', line: 'Di tengah jembatan, deknya mulai memantul di bawah kaki mereka.', cameraNote: 'Elevasi samping -> dorongan rendah + roll saat memantul' },
+  { id: 5, label: 'Barisan Terhibur', beat: 'Eskalasi 3', line: 'Orang biasa pasti langsung melambat, tapi mereka malah menganggapnya lucu.', cameraNote: 'MS wajah -> roll lebih dekat saat menyeringai datar' },
+  { id: 6, label: 'Si Bersiul', beat: 'Eskalasi 4', line: 'Seseorang mulai bersiul lagu mars, dan satu barisan mengentak makin keras mengikuti irama.', cameraNote: 'CU si bersiul -> high wide -> 3/4 depan rendah' },
+  { id: 7, label: 'Rantai Mengerang', beat: 'Eskalasi 5', line: 'Pantulan membesar, rantai besi mengerang, tak seorang pun mau kalah langkah.', cameraNote: 'Wide depan -> CU rantai -> barisan depan gugup' },
+  { id: 8, label: 'Baut Patah', beat: 'Klimaks', line: 'Lalu satu baut patah, dan seluruh ujung jembatan langsung ambruk jatuh ke sungai.', cameraNote: 'Insert baut jangkar -> whip follow -> aerial -> jatuh ke sungai' },
+  { id: 9, label: 'Untungnya', beat: 'Ironi A', line: 'Untungnya, sungai itu cuma sedalam setengah meter.', cameraNote: 'Sejajar permukaan sungai, tentara duduk bersambung ke shot 10' },
+  { id: 10, label: 'Sialnya', beat: 'Ironi B', line: 'Sialnya, sungai itu cuma sedalam setengah meter.', cameraNote: 'Push-in tipis dengan roll +0,04 rad' },
+  { id: 11, label: 'Irama Alami', beat: 'Penjelasan', line: 'Begini, setiap jembatan punya irama goyangan alaminya sendiri.', cameraNote: 'Wide senja keemasan jembatan bergoyang (zoom push)' },
+  { id: 12, label: 'Analogi Ayunan', beat: 'Analogi', line: 'Pernah mendorong anak di ayunan? Setiap dorongan itu kecil, tapi kalau waktunya pas, ayunan naik makin tinggi.', cameraNote: 'Ayunan taman senja, rangka-A tali ganda, semak latar depan' },
+  { id: 13, label: 'Resonansi Serempak', beat: 'Penjelasan B', line: 'Tujuh puluh empat tentara yang melangkah serempak sedang mendorong jembatan itu seperti ayunan.', cameraNote: 'Samping senja, 2,45 m di atas dek melewati pagar' },
+  { id: 14, label: 'Aturan Baru', beat: 'Akibat', line: 'Tak ada yang meninggal, tapi tentara membuat aturan baru: jangan pernah menyeberang jembatan serempak.', cameraNote: 'Tentara linglung di tepian -> perwira memasang papan larangan' },
+  { id: 15, label: 'Twist Akhir', beat: 'Twist', line: 'Jadi sekarang, pasukan paling disiplin di dunia pun menyeberangi setiap jembatan seperti rombongan turis.', cameraNote: 'Tentara berjalan santai -> punch push -> crane Bezier keluar' },
 ];
 
 export type ScriptBeatKey = 'hook' | 'setting' | 'escalation' | 'snap' | 'deadpan' | 'explanation' | 'consequence' | 'twist';
@@ -58,59 +75,59 @@ export type ScriptBeat = {
 export const DEFAULT_SCRIPT_BEATS: ScriptBeat[] = [
   {
     key: 'hook',
-    title: '01. Hook',
-    guidance: 'Paradox stated as fact in sentence 1. No setup, no intro.',
-    targetWords: '10–16 words',
-    text: 'Seventy-four soldiers knocked down an iron bridge just by walking across it.',
+    title: '01. Hook (Pembuka)',
+    guidance: 'Sampaikan paradoks sebagai fakta di kalimat pertama. Tanpa intro, tanpa basa-basi.',
+    targetWords: '8–16 kata',
+    text: 'Tujuh puluh empat tentara merobohkan jembatan besi hanya dengan berjalan melewatinya.',
   },
   {
     key: 'setting',
-    title: '02. Setting',
-    guidance: 'Year, place, concrete pride detail in present tense.',
-    targetWords: '14–22 words',
-    text: "It's 1831, and the brand new bridge over the river is the pride of the whole town.",
+    title: '02. Latar Cerita',
+    guidance: 'Tahun, tempat, dan detail kebanggaan yang konkret.',
+    targetWords: '12–20 kata',
+    text: 'Tahun 1831, jembatan baru yang melintasi sungai ini menjadi kebanggaan seluruh warga kota.',
   },
   {
     key: 'escalation',
-    title: '03. Escalation (3–5 beats)',
-    guidance: 'Each beat gets bigger; others mock or doubt; physical detail climbs.',
-    targetWords: '55–85 words',
-    text: "The men are marching home four across, every boot hitting the planks at the exact same moment. Halfway over, the bridge starts bouncing under their feet. A normal person would slow down, but these guys think it's hilarious. Somebody starts whistling a marching tune, and the whole column stomps along to it, a little harder every step. The bounce gets bigger, the chains start groaning, and nobody wants to be the one who breaks step.",
+    title: '03. Eskalasi (3–5 beat)',
+    guidance: 'Tiap beat makin besar; tokoh lain meremehkan; detail fisik terus meningkat.',
+    targetWords: '45–80 kata',
+    text: 'Para tentara berbaris pulang empat sejajar, setiap sepatu bot menghantam papan kayu di detik yang sama persis. Di tengah jembatan, deknya mulai memantul di bawah kaki mereka. Orang biasa pasti langsung melambat, tapi mereka malah menganggapnya lucu. Seseorang mulai bersiul lagu mars, dan satu barisan mengentak makin keras mengikuti irama. Pantulan membesar, rantai besi mengerang, tak seorang pun mau kalah langkah.',
   },
   {
     key: 'snap',
-    title: '04. Snap',
-    guidance: 'Single visual moment where the mechanism fails.',
-    targetWords: '14–20 words',
-    text: 'Then a single bolt snaps, and the whole end of the bridge drops into the river.',
+    title: '04. Momen Patah',
+    guidance: 'Satu momen visual tunggal ketika mekanisme gagal total.',
+    targetWords: '10–18 kata',
+    text: 'Lalu satu baut patah, dan seluruh ujung jembatan langsung ambruk jatuh ke sungai.',
   },
   {
     key: 'deadpan',
-    title: '05. Deadpan Double Line',
-    guidance: 'Flip the same fact twice ("Luckily ... / Unluckily ...").',
-    targetWords: '14–20 words',
-    text: 'Luckily, the river was only two feet deep. Unluckily, the river was only two feet deep.',
+    title: '05. Kalimat Datar Ganda',
+    guidance: 'Balikkan fakta yang sama dua kali ("Untungnya ... / Sialnya ...").',
+    targetWords: '10–18 kata',
+    text: 'Untungnya, sungai itu cuma sedalam setengah meter. Sialnya, sungai itu cuma sedalam setengah meter.',
   },
   {
     key: 'explanation',
-    title: '06. Pivot & Everyday Analogy',
-    guidance: 'Open with "You see," and explain the physics with one vivid analogy.',
-    targetWords: '40–60 words',
-    text: 'You see, every bridge has a rhythm it naturally likes to sway at. Ever pushed a kid on a swing? Each push is tiny, but if they all land at just the right moment, the swing goes higher and higher. Seventy-four men stepping together were pushing that bridge like a swing.',
+    title: '06. Poros & Analogi Sehari-hari',
+    guidance: 'Awali dengan "Begini," lalu jelaskan fisikanya lewat satu analogi akrab.',
+    targetWords: '35–55 kata',
+    text: 'Begini, setiap jembatan punya irama goyangan alaminya sendiri. Pernah mendorong anak di ayunan? Setiap dorongan itu kecil, tapi kalau waktunya pas, ayunan naik makin tinggi. Tujuh puluh empat tentara yang melangkah serempak sedang mendorong jembatan itu seperti ayunan.',
   },
   {
     key: 'consequence',
-    title: '07. Consequence',
-    guidance: 'The real-world rule or outcome it created.',
-    targetWords: '12–18 words',
-    text: 'Nobody died, but the army made a rule: never cross a bridge in step.',
+    title: '07. Akibat Nyata',
+    guidance: 'Aturan atau dampak nyata di dunia setelah kejadian itu.',
+    targetWords: '10–18 kata',
+    text: 'Tak ada yang meninggal, tapi tentara membuat aturan baru: jangan pernah menyeberang jembatan serempak.',
   },
   {
     key: 'twist',
-    title: '08. Callback Twist',
-    guidance: 'Short ironic payoff ending on the last spoken word.',
-    targetWords: '14–20 words',
-    text: 'So now, the best drilled soldiers in the world cross every bridge like a crowd of tourists.',
+    title: '08. Twist Penutup',
+    guidance: 'Payoff ironis pendek yang berakhir tepat di kata terakhir.',
+    targetWords: '10–18 kata',
+    text: 'Jadi sekarang, pasukan paling disiplin di dunia pun menyeberangi setiap jembatan seperti rombongan turis.',
   },
 ];
 
@@ -129,14 +146,16 @@ export type PaceEvaluation = {
   };
 };
 
+export const INDONESIAN_WPS = 2.9;
+
 export function countWords(text: string): number {
   const cleaned = text.trim();
   if (!cleaned) return 0;
   return cleaned.split(/\s+/).filter(Boolean).length;
 }
 
-/** Evaluates a script against the STYLE_BIBLE.md measured 3.7 words/s median and 55-70s duration target. */
-export function evaluateScriptPace(beats: ScriptBeat[], wps = 3.7): PaceEvaluation {
+/** Evaluates a script against the STYLE_BIBLE.md 55-70s duration target at brisk Indonesian narration (~2.9 kata/detik). */
+export function evaluateScriptPace(beats: ScriptBeat[], wps = INDONESIAN_WPS): PaceEvaluation {
   const fullText = beats.map((b) => b.text).join(' ');
   const wordCount = countWords(fullText);
   const estSeconds = wordCount / wps;
@@ -153,10 +172,21 @@ export function evaluateScriptPace(beats: ScriptBeat[], wps = 3.7): PaceEvaluati
     status,
     beatChecks: {
       hasHook: hookWords >= 8 && hookWords <= 20,
-      hasPivot: lower.includes('you see,') || lower.includes('you see '),
-      hasAnalogy: lower.includes('ever ') || lower.includes('like a ') || lower.includes('imagine ') || lower.includes('think about'),
-      hasDeadpan: lower.includes('luckily') && lower.includes('unluckily'),
-      noCaptionsNote: 'Captions disabled by default (per SKILL.md)',
+      hasPivot:
+        lower.includes('begini,') ||
+        lower.includes('begini ') ||
+        lower.includes('soalnya') ||
+        lower.includes('you see,'),
+      hasAnalogy:
+        lower.includes('pernah ') ||
+        lower.includes('seperti ') ||
+        lower.includes('bayangkan') ||
+        lower.includes('ibarat') ||
+        lower.includes('like a '),
+      hasDeadpan:
+        (lower.includes('untungnya') && lower.includes('sialnya')) ||
+        (lower.includes('luckily') && lower.includes('unluckily')),
+      noCaptionsNote: 'Teks subtitle dimatikan secara default (sesuai SKILL.md)',
     },
   };
 }
@@ -185,7 +215,8 @@ export function getFrameTelemetry(frame: number) {
 
 export function buildShotsJson() {
   return {
-    project: 'The Bridge That Fell for a Song',
+    project: 'Jembatan yang Runtuh karena Lagu',
+    language: 'id-ID',
     engine: 'claude-animated-shorts / templates/bridge',
     fps: FPS,
     totalFrames: TOTAL,
@@ -215,10 +246,10 @@ export function buildShotsJson() {
 export function buildScriptMarkdown(title: string, facts: string, beats: ScriptBeat[]): string {
   const pace = evaluateScriptPace(beats);
   const lines = [
-    `# "${title}" — Script`,
+    `# "${title}" — Naskah (Bahasa Indonesia)`,
     '',
-    `Format: vertical 1080x1920 (2K final 1440x2560), ${FPS} fps, ~${pace.estSeconds} s (${pace.wordCount} words at 3.7 words/s).`,
-    `Facts: ${facts}`,
+    `Format: vertikal 1080x1920 (final 2K 1440x2560), ${FPS} fps, ~${pace.estSeconds} dtk (${pace.wordCount} kata pada ${INDONESIAN_WPS} kata/detik).`,
+    `Fakta & Sumber: ${facts}`,
     '',
     ...beats.flatMap((b) => [`## ${b.title}`, b.text.trim(), '']),
   ];
@@ -227,28 +258,28 @@ export function buildScriptMarkdown(title: string, facts: string, beats: ScriptB
 
 export type ChecklistItem = {
   id: string;
-  area: 'Script' | 'World & Colour' | 'Ink & Post' | 'Characters' | 'Camera' | 'Audio & QA';
+  area: 'Naskah' | 'Dunia & Warna' | 'Tinta & Post' | 'Karakter' | 'Kamera' | 'Audio & QA';
   rule: string;
   target: string;
 };
 
 export const CONSISTENCY_CHECKLIST: ChecklistItem[] = [
-  { id: 'c1', area: 'Script', rule: 'Hook states the paradox as fact in sentence 1 (no intro or logo)', target: '10–16 words' },
-  { id: 'c2', area: 'Script', rule: 'Voice pace steady with minimal pauses (>0.25s gaps <1s total)', target: '3.5–4.1 w/s' },
-  { id: 'c3', area: 'Script', rule: 'Pivot uses "You see," followed by one everyday physical analogy', target: 'Beat 6' },
-  { id: 'c4', area: 'Script', rule: 'No captions or labels burned into video unless explicitly requested', target: 'Clean frame' },
-  { id: 'c5', area: 'World & Colour', rule: 'Day sky top #3e7fd2–#5e93d9, horizon brighter, fog matches horizon', target: '25 → 300/420 m' },
-  { id: 'c6', area: 'World & Colour', rule: 'Golden sunset uses peach horizon #ffd08a and violet-blue shadows (never brown)', target: 'az 6° / el 7°' },
-  { id: 'c7', area: 'World & Colour', rule: 'Painted signs lit by side sun must use unlit material to stay readable', target: 'Readability' },
-  { id: 'c8', area: 'Ink & Post', rule: 'World ink runs in its own pass BEFORE LensBlur (never merged)', target: '#030303, 5.1→3.3 px' },
-  { id: 'c9', area: 'Ink & Post', rule: 'Character cards, sky, clouds, and smoke live on NOINK layer', target: 'layer 3' },
-  { id: 'c10', area: 'Ink & Post', rule: 'Bloom emissive-only (thr 1.0), NEUTRAL tone map, grade display-referred, grain OFF', target: 'MSAA 4' },
-  { id: 'c11', area: 'Characters', rule: 'Bean head h/w ~0.94, plum ink #241726, NO blush, NO eye catchlights', target: '3.5 head-heights' },
-  { id: 'c12', area: 'Characters', rule: 'Walk bob 3–7%, lean 1–7°, blinks every 0.5–2.3s (4 f)', target: '0.8 m stride' },
-  { id: 'c13', area: 'Characters', rule: 'Golden rim is INNER only (never an offset outer silhouette copy)', target: 'cardshade.ts' },
-  { id: 'c14', area: 'Camera', rule: 'Every hold creeps (0.15–0.35 %/f, 0.6 %/f on punch words); no static ≥4 f', target: 'No freeze' },
-  { id: 'c15', area: 'Camera', rule: 'Glides use smootherstep 18–40 f; impacts flip-kick decaying over 7 f', target: '4–5° rolls' },
-  { id: 'c16', area: 'Camera', rule: 'DOF active ~1/3 screen time (cInf 10–16 px at 1080), sharp wides/aerials', target: 'Eyes in focus' },
-  { id: 'c17', area: 'Audio & QA', rule: 'Mux final 2K render with -map 0:v:0 -map 1:a:0 (Remotion audio is silent)', target: 'mix.wav 48 kHz' },
-  { id: 'c18', area: 'Audio & QA', rule: 'Standard mix: music +3 dB, SFX -6 dB, voice unchanged; loudness -14/-15 LUFS', target: 'short_qa.py' },
+  { id: 'c1', area: 'Naskah', rule: 'Hook menyatakan paradoks sebagai fakta di kalimat pertama (tanpa intro atau logo)', target: '8–16 kata' },
+  { id: 'c2', area: 'Naskah', rule: 'Tempo suara stabil dengan jeda minimal (total jeda >0,25 dtk <1 dtk)', target: '2,6–3,2 kata/dtk' },
+  { id: 'c3', area: 'Naskah', rule: 'Poros penjelasan memakai "Begini," diikuti satu analogi fisik akrab', target: 'Beat 6' },
+  { id: 'c4', area: 'Naskah', rule: 'Tanpa subtitle/label tertulis di video kecuali diminta khusus', target: 'Frame bersih' },
+  { id: 'c5', area: 'Dunia & Warna', rule: 'Langit siang atas #3e7fd2–#5e93d9, horizon lebih terang, kabut sewarna horizon', target: '25 → 300/420 m' },
+  { id: 'c6', area: 'Dunia & Warna', rule: 'Senja keemasan memakai horizon persik #ffd08a dan bayangan biru-ungu (bukan cokelat)', target: 'az 6° / el 7°' },
+  { id: 'c7', area: 'Dunia & Warna', rule: 'Papan tanda yang kena sinar samping harus memakai material unlit agar terbaca', target: 'Keterbacaan' },
+  { id: 'c8', area: 'Tinta & Post', rule: 'Tinta dunia berjalan di pass terpisah SEBELUM LensBlur (jangan digabung)', target: '#030303, 5,1→3,3 px' },
+  { id: 'c9', area: 'Tinta & Post', rule: 'Kartu karakter, langit, awan, dan asap berada di layer NOINK', target: 'layer 3' },
+  { id: 'c10', area: 'Tinta & Post', rule: 'Bloom khusus emisif (thr 1.0), tone map NEUTRAL, grade display-referred, grain OFF', target: 'MSAA 4' },
+  { id: 'c11', area: 'Karakter', rule: 'Rasio kepala kacang h/w ~0,94, tinta plum #241726, TANPA blush, TANPA catchlight mata', target: '3,5 tinggi kepala' },
+  { id: 'c12', area: 'Karakter', rule: 'Ayun jalan 3–7%, condong 1–7°, kedip tiap 0,5–2,3 dtk (4 f)', target: 'langkah 0,8 m' },
+  { id: 'c13', area: 'Karakter', rule: 'Rim keemasan hanya di DALAM (jangan salinan siluet luar tergeser)', target: 'cardshade.ts' },
+  { id: 'c14', area: 'Kamera', rule: 'Tiap tahanan tetap merayap (0,15–0,35 %/f, 0,6 %/f di kata kunci); tanpa diam ≥4 f', target: 'Anti beku' },
+  { id: 'c15', area: 'Kamera', rule: 'Luncuran pakai smootherstep 18–40 f; benturan tendang-balik meluruh 7 f', target: 'roll 4–5°' },
+  { id: 'c16', area: 'Kamera', rule: 'DOF aktif ~1/3 durasi (cInf 10–16 px di 1080), wide/aerial tetap tajam', target: 'Fokus di mata' },
+  { id: 'c17', area: 'Audio & QA', rule: 'Mux render 2K akhir dengan -map 0:v:0 -map 1:a:0 (audio Remotion senyap)', target: 'mix.wav 48 kHz' },
+  { id: 'c18', area: 'Audio & QA', rule: 'Mix standar: musik +3 dB, SFX -6 dB, vokal tetap; loudness -14/-15 LUFS', target: 'short_qa.py' },
 ];

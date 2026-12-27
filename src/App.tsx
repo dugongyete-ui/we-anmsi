@@ -14,9 +14,9 @@ import { PipelineView } from './components/PipelineView';
 type Tab = 'stage' | 'characters' | 'rulebook' | 'pipeline';
 
 const NAV_ITEMS: { id: Tab; label: string }[] = [
-  { id: 'stage', label: 'Stage' },
-  { id: 'characters', label: 'Characters' },
-  { id: 'rulebook', label: 'Rulebook' },
+  { id: 'stage', label: 'Panggung' },
+  { id: 'characters', label: 'Karakter' },
+  { id: 'rulebook', label: 'Panduan' },
   { id: 'pipeline', label: 'Pipeline' },
 ];
 
@@ -65,7 +65,7 @@ export default function App() {
           Animated Shorts Studio
         </a>
 
-        <nav className="flex items-center gap-5 overflow-x-auto text-sm font-medium" aria-label="Primary navigation">
+        <nav className="flex items-center gap-5 overflow-x-auto text-sm font-medium" aria-label="Navigasi utama">
           {NAV_ITEMS.map((item) => {
             const active = tab === item.id;
             return (
@@ -92,7 +92,7 @@ export default function App() {
             onClick={handleDownloadShots}
             className="rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-[#0e1014] hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
           >
-            Export JSON
+            Ekspor JSON
           </button>
         </div>
       </header>

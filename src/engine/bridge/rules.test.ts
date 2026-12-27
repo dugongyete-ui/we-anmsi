@@ -46,10 +46,10 @@ test('shotAt, layersAt, and flash detection match original timeline rules', () =
   assert.equal(getFrameTelemetry(FLASH_AT + 4).isFlash, false);
 });
 
-test('evaluateScriptPace validates the official bridge script near target pacing', () => {
-  assert.equal(countWords('  one   two\nthree  '), 3);
+test('evaluateScriptPace validates the Indonesian bridge script near target pacing', () => {
+  assert.equal(countWords('  satu   dua\ntiga  '), 3);
   const pace = evaluateScriptPace(DEFAULT_SCRIPT_BEATS);
-  assert.ok(pace.wordCount > 180 && pace.wordCount < 270);
+  assert.ok(pace.wordCount > 150 && pace.wordCount < 220, `unexpected word count: ${pace.wordCount}`);
   assert.ok(pace.estSeconds >= 50 && pace.estSeconds <= 72, `expected 50-72s, got ${pace.estSeconds}s`);
   assert.equal(pace.status, 'ideal');
   assert.equal(pace.beatChecks.hasHook, true);
@@ -66,15 +66,16 @@ test('expressions list contains all 14 toon.ts expressions', () => {
   assert.ok(EXPRESSIONS.includes('lick'));
 });
 
-test('buildShotsJson and buildScriptMarkdown output valid export payloads', () => {
+test('buildShotsJson and buildScriptMarkdown output valid Indonesian export payloads', () => {
   const exported = buildShotsJson();
   assert.equal(exported.fps, FPS);
   assert.equal(exported.totalFrames, TOTAL);
+  assert.equal(exported.language, 'id-ID');
   assert.equal(exported.shots.length, 15);
   assert.equal(exported.resolution.final2K, '1440x2560');
 
-  const md = buildScriptMarkdown('Test Short', 'Historical fact source.', DEFAULT_SCRIPT_BEATS);
-  assert.ok(md.includes('# "Test Short"'));
-  assert.ok(md.includes('## 01. Hook'));
-  assert.ok(md.includes('Historical fact source.'));
+  const md = buildScriptMarkdown('Jembatan Uji', 'Sumber fakta sejarah.', DEFAULT_SCRIPT_BEATS);
+  assert.ok(md.includes('# "Jembatan Uji"'));
+  assert.ok(md.includes('## 01. Hook (Pembuka)'));
+  assert.ok(md.includes('Sumber fakta sejarah.'));
 });

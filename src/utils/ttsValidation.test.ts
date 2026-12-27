@@ -37,13 +37,14 @@ function buildMinimalWavHeader(sampleRate: number, channels: number, bitsPerSamp
 }
 
 test('validateTtsRequest applies safe defaults for valid minimal text payload', () => {
-  const res = validateTtsRequest({ text: '  A bridge fell down in 1831.  ' });
+  const res = validateTtsRequest({ text: '  Sebuah jembatan runtuh pada 1831.  ' });
   assert.equal(res.ok, true);
   if (res.ok) {
-    assert.equal(res.value.text, 'A bridge fell down in 1831.');
+    assert.equal(res.value.text, 'Sebuah jembatan runtuh pada 1831.');
     assert.equal(res.value.model, DEFAULT_TTS_MODEL);
     assert.equal(res.value.voice, DEFAULT_TTS_VOICE);
     assert.equal(res.value.language, DEFAULT_TTS_LANGUAGE);
+    assert.equal(res.value.language, 'id-ID');
     assert.equal(res.value.style, '');
   }
 });

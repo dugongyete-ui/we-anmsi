@@ -21,20 +21,20 @@ import {
   townsfolk,
 } from '../engine/bridge/toon';
 import type { Expr, Outfit } from '../engine/bridge/toon';
-import { EXPRESSIONS } from '../engine/bridge/rules';
+import { EXPRESSIONS, EXPRESSION_LABELS } from '../engine/bridge/rules';
 
 type CastKey = 'rifleman' | 'officer' | 'townsman' | 'townswoman' | 'kid' | 'parent' | 'swing';
 type FrontMode = 'march' | 'stroll' | 'stand' | 'sit' | 'fall';
 type SideMode = 'march' | 'stand' | 'swing' | 'push';
 
 const CAST_OPTIONS: { key: CastKey; label: string; note: string }[] = [
-  { key: 'rifleman', label: 'Rifleman', note: '60th Rifle Corps, shako + rifle' },
-  { key: 'officer', label: 'Officer', note: 'Stout build, tall shako, sash & sword' },
-  { key: 'townsman', label: 'Townsman', note: 'Top hat & coat variant' },
-  { key: 'townswoman', label: 'Townswoman', note: 'Bonnet & painted dress variant' },
-  { key: 'kid', label: 'Kid', note: 'Park swing child, cap & kid build' },
-  { key: 'parent', label: 'Parent', note: 'Adult casual coat & hair' },
-  { key: 'swing', label: 'Swing Kid', note: 'Double-rope plank rig (safe silhouette)' },
+  { key: 'rifleman', label: 'Prajurit', note: 'Korps Senapan ke-60, topi shako & senapan' },
+  { key: 'officer', label: 'Perwira', note: 'Tubuh tegap, shako tinggi, selempang & pedang' },
+  { key: 'townsman', label: 'Warga Pria', note: 'Varian topi tinggi & jas kota' },
+  { key: 'townswoman', label: 'Warga Wanita', note: 'Varian bonnet & gaun cat' },
+  { key: 'kid', label: 'Anak', note: 'Anak ayunan taman, topi & proporsi kecil' },
+  { key: 'parent', label: 'Orang Tua', note: 'Pakaian kasual dewasa' },
+  { key: 'swing', label: 'Anak Ayunan', note: 'Rig ayunan tali ganda (siluet aman)' },
 ];
 
 function getOutfit(key: CastKey, variant: number): Outfit {
@@ -56,14 +56,14 @@ function getOutfit(key: CastKey, variant: number): Outfit {
 }
 
 const FX_CARDS: { id: string; label: string; cw: number; ch: number; bg: string; draw: (p: Pen) => void }[] = [
-  { id: 'note', label: 'Music Note', cw: 240, ch: 260, bg: '#cfe3f2', draw: (p) => fxNote(p, 1, '#1f2a44') },
-  { id: 'burst', label: 'Snap Burst', cw: 500, ch: 500, bg: '#263246', draw: (p) => fxBurst(p, 0.4, '#fff3b0', 10, 40, 210) },
-  { id: 'splash', label: 'Splash', cw: 800, ch: 800, bg: '#4f8cdb', draw: (p) => fxSplash(p, 0.4) },
-  { id: 'puff', label: 'Dust Puff', cw: 300, ch: 300, bg: '#706358', draw: (p) => fxPuff(p, 0.28) },
-  { id: 'stars', label: 'Dazed Stars', cw: 420, ch: 210, bg: '#2d3748', draw: (p) => fxStars(p, 0.25) },
-  { id: 'creak', label: 'Creak Marks', cw: 300, ch: 300, bg: '#d8c5a8', draw: (p) => fxCreak(p, 0.35) },
-  { id: 'ring', label: 'Ripple Ring', cw: 600, ch: 600, bg: '#167fb2', draw: (p) => fxRing(p, 0.55) },
-  { id: 'sign', label: 'Break Step Sign', cw: 700, ch: 520, bg: '#b8d0ec', draw: (p) => fxSign(p) },
+  { id: 'note', label: 'Not Musik', cw: 240, ch: 260, bg: '#cfe3f2', draw: (p) => fxNote(p, 1, '#1f2a44') },
+  { id: 'burst', label: 'Ledakan Patah', cw: 500, ch: 500, bg: '#263246', draw: (p) => fxBurst(p, 0.4, '#fff3b0', 10, 40, 210) },
+  { id: 'splash', label: 'Cipratan Air', cw: 800, ch: 800, bg: '#4f8cdb', draw: (p) => fxSplash(p, 0.4) },
+  { id: 'puff', label: 'Kepulan Debu', cw: 300, ch: 300, bg: '#706358', draw: (p) => fxPuff(p, 0.28) },
+  { id: 'stars', label: 'Bintang Pusing', cw: 420, ch: 210, bg: '#2d3748', draw: (p) => fxStars(p, 0.25) },
+  { id: 'creak', label: 'Garis Derit', cw: 300, ch: 300, bg: '#d8c5a8', draw: (p) => fxCreak(p, 0.35) },
+  { id: 'ring', label: 'Riak Air', cw: 600, ch: 600, bg: '#167fb2', draw: (p) => fxRing(p, 0.55) },
+  { id: 'sign', label: 'Papan Larangan', cw: 700, ch: 520, bg: '#b8d0ec', draw: (p) => fxSign(p) },
 ];
 
 function FxTile({ label, cw, ch, bg, draw }: { label: string; cw: number; ch: number; bg: string; draw: (p: Pen) => void }) {
@@ -166,10 +166,10 @@ export function CharacterLab() {
       g.lineWidth = 1.5;
       g.setLineDash([6, 6]);
       const ys = [
-        { y: 975, label: 'Soles (y=975)' },
-        { y: 665, label: 'Hip (1.4 HH)' },
-        { y: 420, label: 'Chin' },
-        { y: 200, label: 'Crown (3.5 HH)' },
+        { y: 975, label: 'Telapak (y=975)' },
+        { y: 665, label: 'Pinggul (1,4 TK)' },
+        { y: 420, label: 'Dagu' },
+        { y: 200, label: 'Mahkota (3,5 TK)' },
       ];
       ys.forEach((line) => {
         const py = (line.y / 1050) * H;
@@ -246,7 +246,7 @@ export function CharacterLab() {
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="font-display text-xl font-semibold text-white">Character Lab</h1>
+            <h1 className="font-display text-xl font-semibold text-white">Lab Karakter</h1>
             <p className="mt-0.5 truncate text-xs text-slate-400">
               toon.ts · 600×1000 · {INK}
             </p>
@@ -256,10 +256,10 @@ export function CharacterLab() {
               type="button"
               onClick={() => setAnimating((v) => !v)}
               className="flex h-9 items-center gap-1.5 rounded-md border border-white/10 bg-[#181c23] px-3 text-xs font-medium text-slate-200 hover:bg-[#222732] whitespace-nowrap shrink-0"
-              aria-label={animating ? 'Pause character animation' : 'Play character animation'}
+              aria-label={animating ? 'Jeda animasi karakter' : 'Putar animasi karakter'}
             >
               {animating ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              {animating ? 'Pause' : 'Animate'}
+              {animating ? 'Jeda' : 'Putar'}
             </button>
             <button
               type="button"
@@ -288,7 +288,7 @@ export function CharacterLab() {
         <div className="grid gap-5 rounded-lg border border-white/10 bg-[#14171d] p-5">
           {/* Cast */}
           <div>
-            <label className="text-xs font-medium text-slate-400">Cast Archetype</label>
+            <label className="text-xs font-medium text-slate-400">Tipe Karakter</label>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {CAST_OPTIONS.map((opt) => (
                 <button
@@ -313,7 +313,7 @@ export function CharacterLab() {
           {/* View, Mode, Backdrop, Variant */}
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <span className="text-xs font-medium text-slate-400">Camera Angle</span>
+              <span className="text-xs font-medium text-slate-400">Sudut Kamera</span>
               <div className="mt-2 flex gap-1 rounded-md bg-[#0e1014] p-1">
                 {(['front', 'side'] as const).map((v) => (
                   <button
@@ -321,36 +321,36 @@ export function CharacterLab() {
                     type="button"
                     disabled={castKey === 'swing'}
                     onClick={() => setView(v)}
-                    className={`flex-1 rounded py-1.5 text-xs font-medium capitalize transition-colors disabled:opacity-40 whitespace-nowrap shrink-0 ${
+                    className={`flex-1 rounded py-1.5 text-xs font-medium transition-colors disabled:opacity-40 whitespace-nowrap shrink-0 ${
                       view === v ? 'bg-[#252b36] text-white' : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    {v}
+                    {v === 'front' ? 'Depan' : 'Samping'}
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <span className="text-xs font-medium text-slate-400">Lighting Backdrop</span>
+              <span className="text-xs font-medium text-slate-400">Latar Cahaya</span>
               <div className="mt-2 flex gap-1 rounded-md bg-[#0e1014] p-1">
                 {(['day', 'golden'] as const).map((l) => (
                   <button
                     key={l}
                     type="button"
                     onClick={() => setLighting(l)}
-                    className={`flex-1 rounded py-1.5 text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 ${
+                    className={`flex-1 rounded py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       lighting === l ? 'bg-[#252b36] text-white' : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    {l}
+                    {l === 'day' ? 'Siang' : 'Senja'}
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <span className="text-xs font-medium text-slate-400">Variant Seed</span>
+              <span className="text-xs font-medium text-slate-400">Varian</span>
               <div className="mt-2 flex gap-1 rounded-md bg-[#0e1014] p-1">
                 {[0, 1, 2, 3].map((v) => (
                   <button
@@ -371,22 +371,31 @@ export function CharacterLab() {
           {/* Pose Mode */}
           {castKey !== 'swing' && (
             <div>
-              <span className="text-xs font-medium text-slate-400">Action Pose</span>
+              <span className="text-xs font-medium text-slate-400">Pose Aksi</span>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {(view === 'front' ? (['march', 'stroll', 'stand', 'sit', 'fall'] as FrontMode[]) : (['march', 'stand', 'swing', 'push'] as SideMode[])).map((m) => {
                   const active = view === 'front' ? frontMode === m : sideMode === m;
+                  const poseLabel: Record<string, string> = {
+                    march: 'Berbaris',
+                    stroll: 'Santai',
+                    stand: 'Berdiri',
+                    sit: 'Duduk',
+                    fall: 'Jatuh',
+                    swing: 'Berayun',
+                    push: 'Mendorong',
+                  };
                   return (
                     <button
                       key={m}
                       type="button"
                       onClick={() => (view === 'front' ? setFrontMode(m as FrontMode) : setSideMode(m as SideMode))}
-                      className={`rounded-md border px-3 py-1.5 text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 ${
+                      className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                         active
                           ? 'border-amber-400/70 bg-amber-400/10 text-amber-200'
                           : 'border-white/10 bg-[#1a1e26] text-slate-300 hover:text-white'
                       }`}
                     >
-                      {m}
+                      {poseLabel[m] ?? m}
                     </button>
                   );
                 })}
@@ -397,7 +406,7 @@ export function CharacterLab() {
           {/* All 14 Expressions */}
           <div>
             <span className="text-xs font-medium text-slate-400">
-              Expressions · {EXPRESSIONS.length} built-in (no blush, no eye highlights)
+              Ekspresi · {EXPRESSIONS.length} bawaan (tanpa blush, tanpa kilau mata)
             </span>
             <div className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-5">
               {EXPRESSIONS.map((e) => (
@@ -411,7 +420,7 @@ export function CharacterLab() {
                       : 'border-white/10 bg-[#1a1e26] text-slate-300 hover:text-white'
                   }`}
                 >
-                  {e.replace('_', ' ')}
+                  {EXPRESSION_LABELS[e]}
                 </button>
               ))}
             </div>
@@ -421,7 +430,7 @@ export function CharacterLab() {
           <div className="grid gap-4 border-t border-white/10 pt-4 sm:grid-cols-2">
             <label className="flex flex-col gap-2 text-xs text-slate-400">
               <div className="flex justify-between">
-                <span>Key Light Angle</span>
+                <span>Sudut Cahaya Utama</span>
                 <span className="font-mono text-slate-200">{lightDeg}°</span>
               </div>
               <input
@@ -437,7 +446,7 @@ export function CharacterLab() {
             <div className="flex items-end justify-between gap-3">
               <label className="flex flex-1 flex-col gap-2 text-xs text-slate-400">
                 <div className="flex justify-between">
-                  <span>Cycle Phase</span>
+                  <span>Fase Siklus</span>
                   <span className="font-mono text-slate-200">{phase.toFixed(2)}</span>
                 </div>
                 <input
@@ -463,7 +472,7 @@ export function CharacterLab() {
                     : 'border-white/10 bg-[#1a1e26] text-slate-300'
                 }`}
               >
-                {showGrid ? 'Grid On' : 'Grid Off'}
+                {showGrid ? 'Grid Aktif' : 'Grid Mati'}
               </button>
             </div>
           </div>
@@ -471,9 +480,9 @@ export function CharacterLab() {
 
         {/* FX Sprite Sheet */}
         <div>
-          <h2 className="font-display text-base font-semibold text-white">2D Effect Cards (NOINK Layer)</h2>
+          <h2 className="font-display text-base font-semibold text-white">Kartu Efek 2D (Layer NOINK)</h2>
           <p className="mt-0.5 text-xs text-slate-400">
-            Rendered directly from toon.ts fx helpers and composited on layer 3 so world ink never outlines them.
+            Digambar langsung dari helper efek toon.ts dan diletakkan di layer 3 agar tinta dunia tidak menggarisnya.
           </p>
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {FX_CARDS.map((fx) => (
