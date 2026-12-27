@@ -1,0 +1,6 @@
+{
+  "name": "Animated Shorts Studio",
+  "description": "Production workbench for claude-animated-shorts: live Three.js cartoon story engine, character lab, official style bible, and script pipeline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
