@@ -16,6 +16,18 @@ import { LIGHTS } from "./lights";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
+// ---------------- render profile ----------------
+const PROFILE = {
+  spriteScale: 1,
+  anisotropy: 8,
+  phaseSteps: 120,
+  cacheLimit: 0,
+};
+export const setRenderProfile = (opts: Partial<typeof PROFILE>) => {
+  Object.assign(PROFILE, opts);
+};
+const qp = (v: number) => Math.round(v * PROFILE.phaseSteps) / PROFILE.phaseSteps;
+
 // ---------------- canvas pool ----------------
 type Entry = { cv: HTMLCanvasElement; tex: THREE.CanvasTexture; w: number; h: number };
 export type Req = { key: string; w: number; h: number; k: number; draw: (p: Pen) => void; tex?: THREE.CanvasTexture };
@@ -23,7 +35,11 @@ const makeEntry = (w: number, h: number): Entry => {
   const cv = document.createElement("canvas");
   cv.width = w; cv.height = h;
   const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = PROFILE.anisotropy;
+  if (PROFILE.anisotropy <= 1) {
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
+  }
   return { cv, tex, w, h };
 };
 export class Pool {
@@ -38,10 +54,21 @@ export class Pool {
   flush() {
     const want = new Map<string, Req[]>();
     for (const r of this.reqs) { const l = want.get(r.key); if (l) l.push(r); else want.set(r.key, [r]); }
-    for (const [key, e] of this.live) if (!want.has(key)) { this.live.delete(key); this.free.push(e); }
+    const limit = PROFILE.cacheLimit;
+    if (limit <= 0) {
+      for (const [key, e] of this.live) if (!want.has(key)) { this.live.delete(key); this.free.push(e); }
+    } else if (this.live.size > limit) {
+      // Evict oldest unused entries first (Map preserves insertion order; hits are refreshed below).
+      for (const [key, e] of this.live) {
+        if (this.live.size <= limit) break;
+        if (!want.has(key)) { this.live.delete(key); this.free.push(e); }
+      }
+    }
     for (const [key, rs] of want) {
       let e = this.live.get(key);
-      if (!e) {
+      if (e) {
+        if (limit > 0) { this.live.delete(key); this.live.set(key, e); }
+      } else {
         const r = rs[0], i = this.free.findIndex((x) => x.w === r.w && x.h === r.h);
         e = i >= 0 ? this.free.splice(i, 1)[0] : makeEntry(r.w, r.h);
         const g = e.cv.getContext("2d")!;
@@ -126,9 +153,15 @@ const FOLK = [0, 1, 2, 3, 4, 5].map((v) => townsfolk(v));
 const vOf = (i: number) => (i * 7 + (i >> 2)) % 4;
 /** head-shape seed: 7 shapes, so marching soldiers in step still share canvases */
 const seedOf = (i: number) => ((i * 5 + 3) % 7) + 1;
-/** drawing resolution by distance: [canvas w, h, scale from the 600 x 1000 design]; sized for the 1440 x 2560 final */
+/** drawing resolution by distance: [canvas w, h, scale from the 600 x 1000 design]; sized for the 1440 x 2560 final, scaled by PROFILE.spriteScale */
+const scaledTier = (k: number): [number, number, number] => {
+  const s = Math.max(0.25, k * PROFILE.spriteScale);
+  return [Math.max(120, Math.round(600 * s)), Math.max(200, Math.round(1000 * s)), s];
+};
 const tier = (d: number): [number, number, number] =>
-  d < 3.2 ? [1800, 3000, 3.0] : d < 6.5 ? [1080, 1800, 1.8] : d < 16 ? [480, 800, 0.8] : [240, 400, 0.4];
+  PROFILE.spriteScale >= 0.99
+    ? (d < 3.2 ? [1800, 3000, 3.0] : d < 6.5 ? [1080, 1800, 1.8] : d < 16 ? [480, 800, 0.8] : [240, 400, 0.4])
+    : scaledTier(d < 3.2 ? 3.0 : d < 6.5 ? 1.8 : d < 16 ? 0.8 : 0.4);
 
 // ---------------- light ----------------
 const SUN = new THREE.Vector3(0.5, 0.75, -0.4).normalize();
@@ -242,7 +275,7 @@ const exprMarch = (id: number, t: number, i: number, tau: number): { expr: Expr;
 const column = (id: number, t: number, b: BridgeState, cam: CamInfo, out: Stage) => {
   const s = SHOTS[id - 1], tau = s.tau(t);
   const stopT = SNAP + 0.3, walkT = id === 8 ? Math.min(tau, stopT) : tau;
-  const F = front(walkT), ph = marchPhase(walkT), st = stomp(tau);
+  const F = front(walkT), ph = qp(marchPhase(walkT)), st = qp(stomp(tau));
   const falling = id === 8 && tau >= DROP0;
   for (let i = 0; i < COUNT; i++) {
     const row = i >> 2, x0 = FILES[i & 3] + (hh(i) - 0.5) * 0.08, z = F + row * ROW_GAP + (hh(i, 2) - 0.5) * 0.1;
@@ -357,7 +390,7 @@ const tourists = (cam: CamInfo, t: number, out: Stage) => {
     const prop = i % 7 === 3 ? "icecream" : bare ? "shako" : null;
     const lick = prop === "icecream" && (t * 0.7 + hh(i, 4)) % 1 < 0.45;
     const expr: Expr = lick ? "lick" : (["smile", "smile_closed", "grin", "smile"] as Expr[])[i % 4];
-    const phase = q(((t - t0) * sp / 1.4 + hh(i, 5)) % 1, 120); // cadence sp/1.4 Hz unchanged = 0.7 m per step
+    const phase = qp(((t - t0) * sp / 1.4 + hh(i, 5)) % 1); // cadence sp/1.4 Hz unchanged = 0.7 m per step
     const look = Math.round(Math.sin(t * 0.8 + i * 1.7) * 1.2);
     const fo: FrontOpts = { mode: "stroll", phase, expr, look: Math.max(-1, Math.min(1, look)), prop, blink: lidAt(t, i) };
     const view = viewOf(cam, x, z, 0, -1);

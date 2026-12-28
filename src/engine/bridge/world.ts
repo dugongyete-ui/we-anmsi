@@ -113,7 +113,10 @@ export class World {
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
-  constructor(kit: Kit) {
+  private lastBridgeKey = "";
+  private staysFarReady = false;
+  constructor(kit: Kit, opts?: { maxAnisotropy?: number }) {
+    const maxAniso = opts?.maxAnisotropy ?? 16;
     const R = this.root, M: Mats = {};
     // ---- sky + light ----
     // sky: 5 colour stops by elevation (textures.md 5.2 #5 + depth.md 2/6.5), written as tone-map-inverted linear values
@@ -222,7 +225,7 @@ export class World {
     // water: its own mesh so the ripples can drift
     // river: depression-angle gradient + sparse marks (textures.md 5.2 #4), sun visibility captured for the bridge shadow
     const wNear = waterNear(), wFar = waterFar();
-    for (const t of [wNear, wFar]) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 16; t.needsUpdate = true; }
+    for (const t of [wNear, wFar]) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = maxAniso; t.needsUpdate = true; }
     this.WU = {
       wNearC: { value: new THREE.Color() }, wMidC: { value: new THREE.Color() }, wFarC: { value: new THREE.Color() },
       wCrest: { value: new THREE.Color() }, wTrough: { value: new THREE.Color() }, wGlint: { value: new THREE.Color() },
@@ -265,7 +268,7 @@ export class World {
     this.deckSide.setAttribute("uv", new THREE.Float32BufferAttribute(su, 2));
     this.deckSide.setIndex(si);
     const deckM = lam("planksHD", () => ({ map: planksHD() })), sideM = lam("deckSide", () => ({ map: beamHD() }));
-    for (const mm of [deckM, sideM]) if (mm.map) { mm.map.anisotropy = 16; mm.map.needsUpdate = true; }
+    for (const mm of [deckM, sideM]) if (mm.map) { mm.map.anisotropy = maxAniso; mm.map.needsUpdate = true; }
     for (const [g, m] of [[this.deckTop, deckM], [this.deckSide, sideM]] as const) {
       const mesh = new THREE.Mesh(g, m); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; R.add(mesh);
     }
@@ -460,62 +463,71 @@ export class World {
   }
 
   private poseBridge(b: BridgeState, t: number, tau: number, id: number) {
-    const dy = ZS.map((z) => deckY(z, b));
-    const top = this.deckTop.attributes.position.array as Float32Array, tn = this.deckTop.attributes.normal.array as Float32Array;
-    const side = this.deckSide.attributes.position.array as Float32Array;
-    for (let j = 0; j < NZ; j++) {
-      const z = ZS[j], y = dy[j], slope = (dy[Math.min(NZ - 1, j + 1)] - dy[Math.max(0, j - 1)]) / ((Math.min(NZ - 1, j + 1) - Math.max(0, j - 1)) * 0.5);
-      const nl = Math.hypot(1, slope);
-      top.set([-2.5, y, z, 2.5, y, z], j * 6);
-      tn.set([0, 1 / nl, -slope / nl, 0, 1 / nl, -slope / nl], j * 6);
-      side.set([-2.5, y, z, -2.5, y - 0.45, z, 2.5, y, z, 2.5, y - 0.45, z, -2.5, y - 0.45, z, 2.5, y - 0.45, z], j * 18);
-    }
-    this.deckTop.attributes.position.needsUpdate = true; this.deckTop.attributes.normal.needsUpdate = true;
-    this.deckSide.attributes.position.needsUpdate = true;
-    const q = new THREE.Quaternion(), one = V(1, 1, 1), pos = V(0, 0, 0), scl = V(1, 1, 1);
-    POSTS.forEach((z, k) => {
-      const y = deckY(z, b);
-      for (const [i, x] of [[0, -2.42], [1, 2.42]] as const) this.posts.setMatrixAt(k * 2 + i, this.m4.compose(pos.set(x, y, z), q, one));
-      this.ribs.setMatrixAt(k, this.m4.compose(pos.set(0, y - 0.58, z), q, one));
-    });
-    this.posts.instanceMatrix.needsUpdate = true; this.ribs.instanceMatrix.needsUpdate = true;
-    [[-2.42, 1.08], [-2.42, 0.6], [2.42, 1.08], [2.42, 0.6]].forEach(([x, h], i) => this.rails[i].set(ZS.map((z, j) => V(x, dy[j] + h, z))));
-    [-2.7, 2.7].forEach((x, i) => this.chains[i].set(CZ.map((z) => V(x, chainY(z, b), z))));
-    HANG.forEach((z, k) => {
-      const base = deckY(z, b), up = Math.max(0.01, chainY(z, b) - base);
-      for (const [i, x] of [[0, -2.62], [1, 2.62]] as const) this.hangers.setMatrixAt(k * 2 + i, this.m4.compose(pos.set(x, base, z), q, scl.set(1, up, 1)));
-    });
-    this.hangers.instanceMatrix.needsUpdate = true;
-    // no pennants where the intact chain hangs below 3.3 m over the planks (mid-span): from the side cameras they
-    // cover the shakos. Decided on the intact catenary so none pop in or out while the chain falls.
-    FLAGS.forEach((z, k) => {
-      const s = catY(z) - D0 > 3.3 ? 1 : 0;
-      for (const [i, x] of [[0, -2.78], [1, 2.78]] as const) this.bunting.setMatrixAt(k * 2 + i, this.m4.compose(pos.set(x, chainY(z, b) - 0.1, z), q, scl.set(s, s, s)));
-    });
-    this.bunting.instanceMatrix.needsUpdate = true;
-    // backstays: far pair intact; near pair drapes over the wall when the end drops; near-left one snaps first
-    const sag = (a: THREE.Vector3, e: THREE.Vector3, n: number, dip: number) =>
-      Array.from({ length: n }, (_, i) => { const u = i / (n - 1); return a.clone().lerp(e, u).add(V(0, -dip * 4 * u * (1 - u), 0)); });
-    const drape = (a: THREE.Vector3, x: number, e: THREE.Vector3, n: number) => {
-      const w = V(x, D0 + 0.12, -30.1), h = Math.floor(n / 2);
-      return Array.from({ length: n }, (_, i) => {
-        if (i < h) { const u = i / h; return V(a.x + (w.x - a.x) * u, a.y + (w.y - a.y) * u * u, a.z + (w.z - a.z) * u); }
-        const u = (i - h) / (n - 1 - h);
-        return V(w.x + (e.x - w.x) * u, D0 + 0.12 + (e.y - D0 - 0.12) * u ** 3, w.z + (e.z - w.z) * u);
+    const bridgeKey = `${id === 8 && b.snap === 0 ? Math.round(b.bounce * 1000) : Math.round(b.bounce * 200)}|${Math.round(b.drop * 1000)}|${Math.round(b.snap * 1000)}`;
+    if (bridgeKey !== this.lastBridgeKey) {
+      this.lastBridgeKey = bridgeKey;
+      const dy = ZS.map((z) => deckY(z, b));
+      const top = this.deckTop.attributes.position.array as Float32Array, tn = this.deckTop.attributes.normal.array as Float32Array;
+      const side = this.deckSide.attributes.position.array as Float32Array;
+      for (let j = 0; j < NZ; j++) {
+        const z = ZS[j], y = dy[j], slope = (dy[Math.min(NZ - 1, j + 1)] - dy[Math.max(0, j - 1)]) / ((Math.min(NZ - 1, j + 1) - Math.max(0, j - 1)) * 0.5);
+        const nl = Math.hypot(1, slope);
+        top.set([-2.5, y, z, 2.5, y, z], j * 6);
+        tn.set([0, 1 / nl, -slope / nl, 0, 1 / nl, -slope / nl], j * 6);
+        side.set([-2.5, y, z, -2.5, y - 0.45, z, 2.5, y, z, 2.5, y - 0.45, z, -2.5, y - 0.45, z, 2.5, y - 0.45, z], j * 18);
+      }
+      this.deckTop.attributes.position.needsUpdate = true; this.deckTop.attributes.normal.needsUpdate = true;
+      this.deckSide.attributes.position.needsUpdate = true;
+      const q = new THREE.Quaternion(), one = V(1, 1, 1), pos = V(0, 0, 0), scl = V(1, 1, 1);
+      POSTS.forEach((z, k) => {
+        const y = deckY(z, b);
+        for (const [i, x] of [[0, -2.42], [1, 2.42]] as const) this.posts.setMatrixAt(k * 2 + i, this.m4.compose(pos.set(x, y, z), q, one));
+        this.ribs.setMatrixAt(k, this.m4.compose(pos.set(0, y - 0.58, z), q, one));
       });
-    };
-    const blend = (a: THREE.Vector3[], c: THREE.Vector3[], k: number) => a.map((p, i) => p.clone().lerp(c[i], k));
-    const n = 18, kd = smooth(b.drop);
-    this.stays[2].set(sag(V(-2.7, TOP, 27), V(-2.7, D0 + 0.86, 37), n, 0.5));
-    this.stays[3].set(sag(V(2.7, TOP, 27), V(2.7, D0 + 0.86, 37), n, 0.5));
-    const endR = V(2.7, D0 + 0.86, -37);
-    this.stays[1].set(blend(sag(V(2.7, TOP, -27), endR, n, 0.5), drape(V(2.7, chainY(-27, b), -27), 2.7, endR, n), kd));
-    const jerk = id === 8 && b.snap === 0 ? 0.06 * b.bounce : 0; // the bolt jerks with every footfall before it goes
+      this.posts.instanceMatrix.needsUpdate = true; this.ribs.instanceMatrix.needsUpdate = true;
+      [[-2.42, 1.08], [-2.42, 0.6], [2.42, 1.08], [2.42, 0.6]].forEach(([x, h], i) => this.rails[i].set(ZS.map((z, j) => V(x, dy[j] + h, z))));
+      [-2.7, 2.7].forEach((x, i) => this.chains[i].set(CZ.map((z) => V(x, chainY(z, b), z))));
+      HANG.forEach((z, k) => {
+        const base = deckY(z, b), up = Math.max(0.01, chainY(z, b) - base);
+        for (const [i, x] of [[0, -2.62], [1, 2.62]] as const) this.hangers.setMatrixAt(k * 2 + i, this.m4.compose(pos.set(x, base, z), q, scl.set(1, up, 1)));
+      });
+      this.hangers.instanceMatrix.needsUpdate = true;
+      // no pennants where the intact chain hangs below 3.3 m over the planks (mid-span): from the side cameras they
+      // cover the shakos. Decided on the intact catenary so none pop in or out while the chain falls.
+      FLAGS.forEach((z, k) => {
+        const s = catY(z) - D0 > 3.3 ? 1 : 0;
+        for (const [i, x] of [[0, -2.78], [1, 2.78]] as const) this.bunting.setMatrixAt(k * 2 + i, this.m4.compose(pos.set(x, chainY(z, b) - 0.1, z), q, scl.set(s, s, s)));
+      });
+      this.bunting.instanceMatrix.needsUpdate = true;
+      // backstays: far pair intact; near pair drapes over the wall when the end drops; near-left one snaps first
+      const sag = (a: THREE.Vector3, e: THREE.Vector3, n: number, dip: number) =>
+        Array.from({ length: n }, (_, i) => { const u = i / (n - 1); return a.clone().lerp(e, u).add(V(0, -dip * 4 * u * (1 - u), 0)); });
+      const drape = (a: THREE.Vector3, x: number, e: THREE.Vector3, n: number) => {
+        const w = V(x, D0 + 0.12, -30.1), h = Math.floor(n / 2);
+        return Array.from({ length: n }, (_, i) => {
+          if (i < h) { const u = i / h; return V(a.x + (w.x - a.x) * u, a.y + (w.y - a.y) * u * u, a.z + (w.z - a.z) * u); }
+          const u = (i - h) / (n - 1 - h);
+          return V(w.x + (e.x - w.x) * u, D0 + 0.12 + (e.y - D0 - 0.12) * u ** 3, w.z + (e.z - w.z) * u);
+        });
+      };
+      const blend = (a: THREE.Vector3[], c: THREE.Vector3[], k: number) => a.map((p, i) => p.clone().lerp(c[i], k));
+      const n = 18, kd = smooth(b.drop);
+      if (!this.staysFarReady) {
+        this.stays[2].set(sag(V(-2.7, TOP, 27), V(-2.7, D0 + 0.86, 37), n, 0.5));
+        this.stays[3].set(sag(V(2.7, TOP, 27), V(2.7, D0 + 0.86, 37), n, 0.5));
+        this.staysFarReady = true;
+      }
+      const endR = V(2.7, D0 + 0.86, -37);
+      this.stays[1].set(blend(sag(V(2.7, TOP, -27), endR, n, 0.5), drape(V(2.7, chainY(-27, b), -27), 2.7, endR, n), kd));
+      const jerk = id === 8 && b.snap === 0 ? 0.06 * b.bounce : 0; // the bolt jerks with every footfall before it goes
+      const e = V(...snapEnd(b.snap)).add(V(0, 0.24 + 0.4 * jerk, jerk));
+      const whip = sag(V(-2.7, TOP, -27), e, n, b.snap > 0 ? 0.25 + 0.6 * Math.sin(Math.min(1, b.snap) * Math.PI) : 0.5);
+      const fallenEnd = e.clone().lerp(V(-3.3, D0 + 0.12, -33.2), kd);
+      this.stays[0].set(blend(whip, drape(V(-2.7, chainY(-27, b), -27), -2.9, fallenEnd, n), kd));
+      this.eye.position.copy(b.drop > 0 ? fallenEnd : e);
+    }
+    const jerk = id === 8 && b.snap === 0 ? 0.06 * b.bounce : 0;
     const e = V(...snapEnd(b.snap)).add(V(0, 0.24 + 0.4 * jerk, jerk));
-    const whip = sag(V(-2.7, TOP, -27), e, n, b.snap > 0 ? 0.25 + 0.6 * Math.sin(Math.min(1, b.snap) * Math.PI) : 0.5);
-    const fallenEnd = e.clone().lerp(V(-3.3, D0 + 0.12, -33.2), kd);
-    this.stays[0].set(blend(whip, drape(V(-2.7, chainY(-27, b), -27), -2.9, fallenEnd, n), kd));
-    this.eye.position.copy(b.drop > 0 ? fallenEnd : e);
     // the bolt: whole until it snaps, then two halves fly off and land on the bank
     const ts = id === 15 || b.snap === 0 ? -1 : Math.max(0, (id >= 9 ? 9 : tau - SNAP));
     if (ts < 0) {

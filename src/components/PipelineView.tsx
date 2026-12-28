@@ -10,6 +10,7 @@ import {
 import type { ScriptBeat } from '../engine/bridge/rules';
 import { PRODUCTION_COMMANDS } from '../data/docs';
 import { VoiceoverPanel } from './VoiceoverPanel';
+import { RenderedVideoCard } from './RenderedVideoCard';
 
 const SCRIPT_STORAGE_KEY = 'cas_script_draft_id_v1';
 const DEFAULT_TITLE = 'Jembatan yang Runtuh karena Lagu';
@@ -117,6 +118,8 @@ export function PipelineView() {
             </button>
           </div>
         </div>
+
+        <RenderedVideoCard />
 
         <div className="grid gap-4 rounded-lg border border-white/10 bg-[#14171d] p-5">
           <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-400">

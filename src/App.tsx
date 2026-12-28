@@ -10,6 +10,7 @@ import { StageWorkspace } from './components/StageWorkspace';
 import { CharacterLab } from './components/CharacterLab';
 import { RulebookView } from './components/RulebookView';
 import { PipelineView } from './components/PipelineView';
+import { StageViewport } from './components/StageViewport';
 
 type Tab = 'stage' | 'characters' | 'rulebook' | 'pipeline';
 
@@ -20,7 +21,7 @@ const NAV_ITEMS: { id: Tab; label: string }[] = [
   { id: 'pipeline', label: 'Pipeline' },
 ];
 
-function getInitialParams(): { tab: Tab; frame: number; autostart: boolean } {
+function getInitialParams(): { tab: Tab; frame: number; autostart: boolean; render: boolean; width: number; height: number } {
   const params = new URLSearchParams(window.location.search);
   const rawTab = params.get('tab');
   const tab: Tab =
@@ -31,13 +32,36 @@ function getInitialParams(): { tab: Tab; frame: number; autostart: boolean } {
   const parsedFrame = rawFrameParam !== null ? Number(rawFrameParam) : 0;
   const frame = Number.isFinite(parsedFrame) ? Math.max(0, Math.min(TOTAL - 1, Math.round(parsedFrame))) : 0;
   const autostart = params.get('autostart') === '1';
-  return { tab, frame, autostart };
+  const render = params.get('render') === '1';
+  const width = Math.max(270, Math.min(1080, Number(params.get('w')) || 540));
+  const height = Math.max(480, Math.min(1920, Number(params.get('h')) || 960));
+  return { tab, frame, autostart, render, width, height };
 }
 
 export default function App() {
   const initial = useState(getInitialParams)[0];
   const [tab, setTab] = useState<Tab>(initial.tab);
   const [frame, setFrame] = useState<number>(initial.frame);
+
+  if (initial.render) {
+    return (
+      <div
+        className="bg-black overflow-hidden"
+        style={{ width: initial.width, height: initial.height }}
+      >
+        <StageViewport
+          frame={frame}
+          playing={false}
+          speed={1}
+          loopShot={false}
+          post={{ ink: true, lens: true, pre: true, bloom: true, grade: true, grain: false }}
+          lightOverride="auto"
+          onFrameChange={setFrame}
+          renderMode
+        />
+      </div>
+    );
+  }
 
   const handleDownloadShots = () => {
     const json = JSON.stringify(buildShotsJson(), null, 2);

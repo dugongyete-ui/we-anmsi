@@ -9,7 +9,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "render:srt": "node scripts/generate-srt.mjs",
+    "render:mp4": "node scripts/render-mp4.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

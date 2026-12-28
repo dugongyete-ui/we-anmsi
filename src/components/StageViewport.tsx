@@ -10,6 +10,7 @@ import {
   ToneMappingMode,
 } from 'postprocessing';
 import { World } from '../engine/bridge/world';
+import { setRenderProfile } from '../engine/bridge/cast';
 import { InkPass, noInkFallback } from '../engine/bridge/ink';
 import { LensBlur, GrainEffect } from '../engine/bridge/lensblur';
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from '../engine/bridge/grade';
@@ -37,6 +38,7 @@ type Props = {
   lightOverride: 'auto' | 'day' | 'golden';
   onFrameChange: (frame: number) => void;
   onStatusChange?: (info: { isSoftwareGl: boolean; ready: boolean; error: string | null }) => void;
+  renderMode?: boolean;
 };
 
 const detectSoftwareGl = (): boolean => {
@@ -70,7 +72,7 @@ const makeBloom = () => {
 };
 
 export const StageViewport = forwardRef<StageViewportHandle, Props>(function StageViewport(
-  { frame, playing, speed, loopShot, post, lightOverride, onFrameChange, onStatusChange },
+  { frame, playing, speed, loopShot, post, lightOverride, onFrameChange, onStatusChange, renderMode = false },
   ref,
 ) {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -178,9 +180,22 @@ export const StageViewport = forwardRef<StageViewportHandle, Props>(function Sta
       renderer.domElement.addEventListener('webglcontextlost', onLost);
       renderer.domElement.addEventListener('webglcontextrestored', onRestored);
 
+      if (isSoftwareGl) {
+        // Proportional sprite sizing for the actual output resolution + persistent LRU cache
+        const spriteScale = Math.max(0.32, Math.min(0.6, (initH / 2560) * 1.15));
+        setRenderProfile({
+          spriteScale,
+          anisotropy: 1,
+          phaseSteps: renderMode ? 24 : 30,
+          cacheLimit: 240,
+        });
+      } else {
+        setRenderProfile({ spriteScale: 1, anisotropy: 8, phaseSteps: 120, cacheLimit: 180 });
+      }
+
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(40, initW / initH, 0.2, 1500);
-      const world = new World({});
+      const world = new World({}, { maxAnisotropy: isSoftwareGl ? 1 : 16 });
       scene.add(world.root);
 
       let inkPass: InkPass | null = null;
@@ -348,7 +363,41 @@ export const StageViewport = forwardRef<StageViewportHandle, Props>(function Sta
       setReady(true);
       propsRef.current.onStatusChange?.({ isSoftwareGl, ready: true, error: null });
 
+      let flashCanvas: HTMLCanvasElement | null = null;
+      if (renderMode) {
+        (window as unknown as { __bridgeRender?: unknown }).__bridgeRender = {
+          ready: true,
+          total: TOTAL,
+          fps: FPS,
+          isSoftwareGl,
+          width: renderer.domElement.width,
+          height: renderer.domElement.height,
+          renderFrameBase64: (f: number, quality = 0.9) => {
+            renderFrame(f);
+            const flashAlphaVal = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][f - FLASH_AT] : 0;
+            if (flashAlphaVal > 0) {
+              if (!flashCanvas) {
+                flashCanvas = document.createElement('canvas');
+                flashCanvas.width = renderer.domElement.width;
+                flashCanvas.height = renderer.domElement.height;
+              }
+              const ctx = flashCanvas.getContext('2d');
+              if (ctx) {
+                ctx.drawImage(renderer.domElement, 0, 0);
+                ctx.fillStyle = `rgba(255,255,255,${flashAlphaVal})`;
+                ctx.fillRect(0, 0, flashCanvas.width, flashCanvas.height);
+                return flashCanvas.toDataURL('image/jpeg', quality).slice(23);
+              }
+            }
+            return renderer.domElement.toDataURL('image/jpeg', quality).slice(23);
+          },
+        };
+      }
+
       cleanupFn = () => {
+        if (renderMode) {
+          delete (window as unknown as { __bridgeRender?: unknown }).__bridgeRender;
+        }
         ro.disconnect();
         renderer.domElement.removeEventListener('webglcontextlost', onLost);
         renderer.domElement.removeEventListener('webglcontextrestored', onRestored);
@@ -484,18 +533,18 @@ export const StageViewport = forwardRef<StageViewportHandle, Props>(function Sta
 
       {!ready && !initError && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#141820] px-6 text-center">
-          <p className="font-display text-base font-semibold text-white">Initializing Bridge World</p>
-          <p className="mt-1 text-xs text-slate-400">Building procedural town, painted textures, and cast cards…</p>
+          <p className="font-display text-base font-semibold text-white">Menyiapkan Dunia Jembatan</p>
+          <p className="mt-1 text-xs text-slate-400">Membangun kota prosedural, tekstur lukis, dan kartu karakter…</p>
         </div>
       )}
 
       {(contextLost || initError) && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#141820] px-6 text-center">
           <p className="font-display text-base font-semibold text-amber-300">
-            {contextLost ? 'WebGL context paused' : 'Viewport unavailable'}
+            {contextLost ? 'Konteks WebGL dijeda' : 'Viewport tidak tersedia'}
           </p>
           <p className="mt-2 max-w-[26ch] text-xs leading-relaxed text-slate-400">
-            {initError ?? 'Waiting for graphics context to restore automatically.'}
+            {initError ?? 'Menunggu konteks grafis pulih secara otomatis.'}
           </p>
         </div>
       )}

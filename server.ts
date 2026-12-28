@@ -32,6 +32,7 @@ async function startServer() {
     next();
   });
   app.use(express.json({ limit: '64kb' }));
+  app.use('/renders', express.static(path.resolve(__dirname, 'public', 'renders')));
 
   app.post('/api/tts', async (req, res) => {
     const validated = validateTtsRequest(req.body);
